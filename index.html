@@ -1,0 +1,3265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niche Finder V2.7</title>
+<style>
+:root{--bg:#10131a;--panel:#191d27;--line:#2a2f3d;--text:#e7e9ee;--sub:#8a90a3;--signal:#5eead4;--warn:#f5a623;--danger:#f5637a;--ghost:#7c8cf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}.wrap{max-width:1180px;margin:auto;padding:28px 20px 80px}h1{margin:5px 0 8px;font-size:29px}.lede,.hint{color:var(--sub);line-height:1.55}.lede{font-size:14px;max-width:850px}.hint{font-size:12px}.mono{font-family:ui-monospace,monospace}.deck,.card,.scanbox{background:var(--panel);border:1px solid var(--line);border-radius:14px}.deck{padding:18px;margin-top:22px}.field{margin-bottom:20px}.field>label{display:block;color:var(--sub);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}input,select,button{font:inherit}input[type=text],input[type=password],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;outline:none}button{border-radius:8px;padding:10px 15px;cursor:pointer;border:1px solid var(--line);font-weight:700}.run{background:var(--ghost);color:#0b0e19;border:0}.ghost{background:transparent;color:var(--text)}.danger{background:transparent;color:var(--danger);border-color:rgba(245,99,122,.4)}button:disabled{opacity:.45}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.genre-tree{display:grid;gap:8px}.genre-group{background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}.genre-group summary{cursor:pointer;padding:12px 13px;font-weight:800;font-size:13px;display:flex;justify-content:space-between}.genre-group summary span{color:var(--sub);font-size:11px;font-weight:500}.genre-items{display:flex;flex-wrap:wrap;gap:7px;padding:11px 12px 13px;border-top:1px solid var(--line)}.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:12px}.chip input{accent-color:var(--ghost)}.hist{font-size:10px;color:var(--sub)}.hist.done{color:var(--signal)}.hist.stale{color:var(--warn)}.status{margin-top:12px;color:var(--sub);font-size:13px;min-height:20px}.err{color:var(--danger)}.section{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:30px 0 12px}.section:after{content:"";flex:1;height:1px;background:var(--line)}.card{padding:18px;margin-bottom:12px}.top{display:flex;justify-content:space-between;gap:15px}.kw{font-size:17px;font-weight:800}.score{font-size:28px;font-weight:900;color:var(--signal)}.verdict{display:inline-block;margin-top:6px;font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(94,234,212,.12);color:var(--signal)}.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:15px}.metric{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}.metric small{display:block;color:var(--sub);font-size:10px;margin-bottom:5px}.metric b{font-size:16px}.bar{height:4px;background:var(--line);margin-top:7px;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ghost)}.secondary{display:flex;flex-wrap:wrap;gap:17px;margin-top:13px;color:var(--sub);font-size:11px}.secondary b{color:var(--text)}.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:15px}.vcard{display:block;text-decoration:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:hidden}.vcard img{width:100%;aspect-ratio:16/9;object-fit:cover}.vb{padding:8px}.vt{font-size:11.5px;line-height:1.4;height:33px;overflow:hidden}.vm{color:var(--sub);font-size:10px;margin-top:5px}.scanbox{padding:16px;margin-top:18px}.progress{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--signal);width:0}.scanrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.ranktable{width:100%;border-collapse:collapse;font-size:12px}.ranktable th,.ranktable td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}.ranktable th{color:var(--sub)}.ranktable td.num{text-align:right}@media(max-width:760px){.row{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="hint mono">NICHE FINDER / V2.7</div><h1>YouTube 음악 틈새시장 스캐너</h1>
+<p class="lede">전체 시장을 한쪽 테마부터 순서대로 훑지 않고, 모든 테마·장르군에서 골고루 표본을 뽑아 탐색합니다. 1차 스카우트 후 상위 후보만 2차 정밀 분석합니다.</p>
+<div class="deck">
+<div class="field"><label>YouTube Data API Key</label><input type="password" id="key" placeholder="AIzaSy..."><div class="hint">API 키는 저장하지 않습니다. 분석 이력과 전체 스캔 진행상황만 이 브라우저에 저장합니다.</div></div>
+<div class="row"><div class="field"><label>시장</label><select id="market"><option value="US">🇺🇸 영어권 / 미국</option><option value="JP">🇯🇵 일본</option><option value="KR">🇰🇷 한국</option></select></div><div class="field"><label>분석 기간</label><select id="period"><option value="30">최근 30일</option><option value="90" selected>최근 90일</option><option value="365">최근 1년</option></select></div></div>
+<div class="field"><label>축 A — 음악 스타일</label><div class="hint" style="margin-bottom:10px">체크박스 옆 ✓ 숫자는 이 브라우저에서 분석한 횟수입니다. 30일이 지나면 재분석 표시가 나옵니다.</div><div id="genreTree" class="genre-tree"></div><div class="actions"><button class="ghost" id="clearGenres">장르 선택 초기화</button></div><div class="hint" id="genreSummary"></div></div>
+<div class="field"><label>축 B — 테마 / 상황</label><div id="themeTree" class="genre-tree"></div><div class="actions"><button class="ghost" id="clearThemes">테마 선택 초기화</button></div><div class="hint" id="themeSummary"></div></div>
+<div class="row"><div class="field"><label>직접 장르 추가</label><input id="customGenre" type="text" placeholder="예: Mediterranean Jazz"></div><div class="field"><label>직접 테마 추가</label><input id="customTheme" type="text" placeholder="예: Luxury Hotel Lobby"></div></div>
+<div class="actions"><button class="run" id="run">선택 조합 정밀 분석</button><button class="ghost" id="clearResults">결과 초기화</button></div><div class="status" id="status"></div>
+
+<div class="scanbox">
+<div class="scanrow">
+  <div>
+    <b>🌐 1단계 · 균형 스카우트</b>
+    <div class="hint">5,000개를 앞에서부터 순서대로 훑지 않습니다. 테마와 장르군을 교차 배치해 첫 20개부터 시장 전체를 골고루 봅니다. 관련성 25% 미만 결과는 TOP 랭킹에서 자동 제외합니다.</div>
+  </div>
+  <div style="min-width:190px">
+    <select id="batchSize">
+      <option value="10">이번에 10개 스카우트</option>
+      <option value="20" selected>이번에 20개 스카우트</option>
+      <option value="40">이번에 40개 스카우트</option>
+    </select>
+  </div>
+</div>
+
+<div class="progress"><i id="scanBar"></i></div>
+
+<div class="scanrow">
+  <div class="hint" id="scanProgress">아직 시장 스카우트를 시작하지 않았습니다.</div>
+  <div class="actions" style="margin-top:0">
+    <button class="run" id="scanBtn">균형 스카우트 시작 / 이어서</button>
+    <button class="ghost" id="scanTopBtn">현재 TOP 보기</button>
+    <button class="danger" id="resetScanBtn">스카우트 기록 초기화</button>
+  </div>
+</div>
+
+<div style="height:1px;background:var(--line);margin:16px 0"></div>
+
+<div class="scanrow">
+  <div>
+    <b>🎯 2단계 · TOP 후보 정밀 분석</b>
+    <div class="hint">1차 스카우트 상위 후보 중 관련성이 충분한 조합만 채널 규모·Breakout·경쟁 집중도까지 정밀 분석합니다.</div>
+  </div>
+  <div style="min-width:190px">
+    <select id="deepCount">
+      <option value="5">TOP 5 정밀 분석</option>
+      <option value="10" selected>TOP 10 정밀 분석</option>
+      <option value="15">TOP 15 정밀 분석</option>
+    </select>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="run" id="deepBtn">현재 TOP 후보 정밀 분석</button>
+</div>
+</div>
+
+</div>
+
+<div id="scanRanking"></div>
+<div id="results"></div>
+</div>
+
+<script>
+const API="https://www.googleapis.com/youtube/v3",
+HISTORY_KEY="nicheFinderV26History",
+SCAN_KEY="nicheFinderV27Scan";
+
+const GENRES=[
+["팝",["팝","팝 발라드","댄스팝","신스팝"]],
+["알앤비·소울",["알앤비","소울","네오소울","칠 알앤비"]],
+["힙합",["힙합","붐뱁 힙합","트랩","로파이 힙합","칠 힙합"]],
+["록·얼터너티브",["록","인디록","얼터너티브 록","드림팝","슈게이즈"]],
+["일렉트로닉",["일렉트로닉","로파이","하우스","테크노","트랜스","덥스텝","드럼앤베이스","신스웨이브","다운템포","앰비언트"]],
+["재즈",["재즈","스무스 재즈","보사노바","라운지 재즈","재즈 힙합"]],
+["클래식",["클래식","오페라","실내악","피아노 소나타","오케스트라"]],
+["컨트리·포크",["컨트리","포크","블루그래스","어쿠스틱 포크","켈틱"]],
+["라틴·월드뮤직",["라틴","레게톤","살사","플라멩코","시타르","아프리카 퍼커션","아랍 음악","아프로비트"]],
+["블루스·레게",["블루스","델타 블루스","레게","덥"]],
+["뉴에이지·힐링",["뉴에이지","힐링 피아노","피아노","오르골","싱잉볼","티베트 명상음악","만트라"]],
+["사운드트랙",["사운드트랙","영화 OST","게임 OST","애니메이션 OST","오케스트라 사운드트랙","8비트 칩튠"]],
+["보컬·싱어송라이터",["싱어송라이터","어쿠스틱 기타","보컬","무반주 아카펠라"]],
+["종교음악",["종교음악","그레고리안 성가","가스펠","찬양"]],
+["키즈·태교",["키즈뮤직","태교 음악","동요","유아 클래식"]],
+["홀리데이",["캐롤","크리스마스 재즈","크리스마스 팝"]],
+["피트니스",["운동 음악","운동 EDM","러닝 음악","요가 음악"]],
+["국악",["국악","국악 크로스오버","판소리","사물놀이","정가"]],
+["한국 레트로",["시티팝","트로트","8090 노래모음"]],
+["자연·앰비언트",["화이트노이즈","갈색소음","빗소리","파도 소리","숲 소리"]]
+];
+
+const THEMES=[
+["파티",["파티 플레이리스트","클럽 무드","축제 분위기"]],
+["운동",["헬스장","러닝","다이어트 운동","요가"]],
+["주말",["브런치","나들이","여유로운 오후","드라이브"]],
+["로맨스",["데이트","커플","프로포즈","신혼여행"]],
+["휴식",["힐링","캠핑 불멍","목욕","반신욕"]],
+["집중",["스터디카페","코딩","업무 몰입","시험공부"]],
+["수면",["멜라토닌 수면","신생아 수면","불면증","낮잠"]],
+["명상·영성",["불교 명상","기독교 묵상","요가 명상","차크라 힐링"]],
+["생애주기",["임산부 태교","영유아 안정","노인","갱년기"]],
+["동물",["강아지 안정","고양이 안정","반려동물 분리불안"]],
+["특수 상황",["장거리 비행","사무실","야근","이명 완화"]],
+["공간·분위기",["럭셔리 호텔","호텔 로비","카페","바","레스토랑","서재","벽난로","비오는 밤"]]
+];
+
+const EN={
+"키즈뮤직":"kids music",
+"태교 음악":"prenatal music",
+"동요":"nursery rhymes",
+"유아 클래식":"classical music for kids",
+"힐링":"healing relaxing",
+"재즈":"jazz",
+"스무스 재즈":"smooth jazz",
+"보사노바":"bossa nova",
+"라운지 재즈":"lounge jazz",
+"재즈 힙합":"jazz hip hop",
+"로파이":"lofi music",
+"앰비언트":"ambient music",
+"피아노":"piano music",
+"뉴에이지":"new age music",
+"힐링 피아노":"healing piano",
+"화이트노이즈":"white noise",
+"갈색소음":"brown noise",
+"빗소리":"rain sounds",
+"파도 소리":"ocean waves",
+"숲 소리":"forest sounds",
+"럭셔리 호텔":"luxury hotel",
+"호텔 로비":"hotel lobby",
+"카페":"cafe ambience",
+"비오는 밤":"rainy night",
+"코딩":"coding focus",
+"업무 몰입":"deep work focus",
+"시험공부":"study focus",
+"멜라토닌 수면":"deep sleep",
+"신생아 수면":"baby sleep",
+"불면증":"insomnia sleep",
+"낮잠":"nap sleep"
+};
+
+const JA={
+"키즈뮤직":"子供向け音楽",
+"태교 음악":"胎教音楽",
+"동요":"童謡",
+"유아 클래식":"幼児クラシック",
+"힐링":"癒し リラックス",
+"재즈":"ジャズ",
+"스무스 재즈":"スムースジャズ",
+"보사노바":"ボサノバ",
+"라운지 재즈":"ラウンジジャズ",
+"재즈 힙합":"ジャズヒップホップ",
+"로파이":"ローファイ",
+"앰비언트":"アンビエント",
+"피아노":"ピアノ",
+"럭셔리 호텔":"高級ホテル",
+"호텔 로비":"ホテルロビー",
+"카페":"カフェ BGM",
+"비오는 밤":"雨の夜",
+"코딩":"コーディング 作業用",
+"업무 몰입":"仕事 集中用",
+"시험공부":"試験勉強",
+"멜라토닌 수면":"深い睡眠",
+"신생아 수면":"赤ちゃん 寝かしつけ",
+"불면증":"不眠 睡眠",
+"낮잠":"昼寝"
+};
+
+const ALIASES={
+"키즈뮤직":["kids music","children music","nursery","baby songs","子供向け","こども","童謡","키즈뮤직","어린이","동요"],
+"힐링":["healing","relax","relaxing","soothing","calm","癒し","リラックス","힐링","휴식"],
+"재즈":["jazz","ジャズ","재즈"],
+"피아노":["piano","ピアノ","피아노"],
+"로파이":["lofi","lo-fi","ローファイ","로파이"]
+};
+
+const NEGATIVE={
+"키즈뮤직":["stray kids","스트레이 키즈","스트레이키즈","skz","interview","인터뷰","radio","라디오","reaction","리액션"],
+"동요":["stray kids","스트레이 키즈","스트레이키즈","skz","interview","radio"]
+};
+
+const $=id=>document.getElementById(id),
+allGenres=()=>GENRES.flatMap(x=>x[1]),
+allThemes=()=>THEMES.flatMap(x=>x[1]);
+
+function loadJSON(k,f){
+  try{
+    return JSON.parse(localStorage.getItem(k))||f
+  }catch{
+    return f
+  }
+}
+
+function saveJSON(k,v){
+  localStorage.setItem(k,JSON.stringify(v))
+}
+
+let history=loadJSON(HISTORY_KEY,{});
+let scan=loadJSON(SCAN_KEY,{
+  queue:[],
+  cursor:0,
+  results:{},
+  market:null,
+  period:null
+});
+
+function histKey(m,p,g,t){
+  return `${m}|${p}|${g}|${t}`
+}
+
+function itemHistoryCount(type,item){
+  let count=0,last=0;
+  Object.values(history).forEach(h=>{
+    if(
+      (type==="genre"&&h.genre===item)||
+      (type==="theme"&&h.theme===item)
+    ){
+      count++;
+      last=Math.max(last,h.ts||0)
+    }
+  });
+  return{count,last}
+}
+
+function histBadge(type,item){
+  const h=itemHistoryCount(type,item);
+
+  if(!h.count)
+    return `<span class="hist">미분석</span>`;
+
+  const age=(Date.now()-h.last)/86400000;
+
+  return `<span class="hist ${age>30?"stale":"done"}">
+    ✓ ${h.count}${age>30?" · 재분석":""}
+  </span>`
+}
+
+function renderTree(data,target,cls,type){
+  target.innerHTML=data.map(([group,items])=>`
+  <details class="genre-group">
+    <summary>${group}<span>${items.length}개</span></summary>
+    <div class="genre-items">
+      ${items.map(item=>`
+        <label class="chip">
+          <input type="checkbox" class="${cls}" value="${item}">
+          ${item}
+          ${histBadge(type,item)}
+        </label>
+      `).join("")}
+    </div>
+  </details>
+  `).join("")
+}
+
+function renderTrees(){
+  renderTree(GENRES,$("genreTree"),"genreCheck","genre");
+  renderTree(THEMES,$("themeTree"),"themeCheck","theme")
+}
+
+renderTrees();
+
+function selected(cls){
+  return [...document.querySelectorAll("."+cls+":checked")].map(x=>x.value)
+}
+
+function updateSummary(){
+  const g=selected("genreCheck"),
+  t=selected("themeCheck");
+
+  $("genreSummary").textContent=
+    g.length?`선택된 장르 ${g.length}개 · ${g.join(" · ")}`:"선택된 장르 없음";
+
+  $("themeSummary").textContent=
+    t.length?`선택된 테마 ${t.length}개 · ${t.join(" · ")}`:"선택된 테마 없음"
+}
+
+document.addEventListener("change",updateSummary);
+
+$("clearGenres").onclick=()=>{
+  document.querySelectorAll(".genreCheck").forEach(x=>x.checked=false);
+  updateSummary()
+};
+
+$("clearThemes").onclick=()=>{
+  document.querySelectorAll(".themeCheck").forEach(x=>x.checked=false);
+  updateSummary()
+};
+
+updateSummary();
+
+function daysOld(d){
+  return Math.max(1,(Date.now()-new Date(d).getTime())/86400000)
+}
+
+function fmt(n){
+  n=Number(n||0);
+
+  if(n>=1e6)return(n/1e6).toFixed(1)+"M";
+  if(n>=1e3)return(n/1e3).toFixed(1)+"K";
+
+  return Math.round(n).toLocaleString()
+}
+
+function clamp(x){
+  return Math.max(0,Math.min(100,x))
+}
+
+function logScore(v,min,max){
+  if(v<=0)return 0;
+
+  return clamp(
+    (Math.log10(v)-Math.log10(min))/
+    (Math.log10(max)-Math.log10(min))*100
+  )
+}
+
+async function api(url){
+  const r=await fetch(url),
+  d=await r.json();
+
+  if(!r.ok)
+    throw new Error(d?.error?.message||"YouTube API 요청 실패");
+
+  return d
+}
+
+function translate(term,m){
+  if(m==="US")return EN[term]||term;
+  if(m==="JP")return JA[term]||term;
+  return term
+}
+
+function buildQuery(g,t,m){
+  return`${translate(t,m)} ${translate(g,m)} music`
+}
+
+function textNorm(s){
+  return(s||"")
+  .toLowerCase()
+  .replace(/[^\p{L}\p{N}&]+/gu," ")
+}
+
+function aliasesFor(term,m){
+  return(ALIASES[term]||[translate(term,m),term])
+  .map(x=>x.toLowerCase())
+}
+
+function relevanceScore(snippet,g,t,m){
+
+  const text=textNorm(
+    `${snippet.title||""} ${snippet.description||""} ${snippet.channelTitle||""}`
+  );
+
+  if((NEGATIVE[g]||[]).some(n=>text.includes(n.toLowerCase())))
+    return-10;
+
+  const gh=aliasesFor(g,m).some(a=>text.includes(a)),
+  th=aliasesFor(t,m).some(a=>text.includes(a));
+
+  let s=0;
+
+  if(gh)s+=2;
+  if(th)s+=2;
+  if(gh&&th)s+=2;
+
+  if(
+    /playlist|mix|bgm|music|음악|뮤직|音楽|作業用|relax|sleep|jazz|piano|lofi/i
+    .test(text)
+  )s+=1;
+
+  return s
+}
+
+async function fetchSearch(g,t,key,m,p,maxResults=50){
+
+  const after=new Date(
+    Date.now()-p*86400000
+  ).toISOString();
+
+  const u=new URL(API+"/search");
+
+  u.search=new URLSearchParams({
+    part:"snippet",
+    type:"video",
+    q:buildQuery(g,t,m),
+    maxResults:String(maxResults),
+    order:"relevance",
+    regionCode:m,
+    publishedAfter:after,
+    key
+  });
+
+  const sd=await api(u);
+
+  const filtered=sd.items
+  .map(item=>({
+    item,
+    rel:relevanceScore(item.snippet,g,t,m)
+  }))
+  .filter(x=>x.rel>=2)
+  .sort((a,b)=>b.rel-a.rel)
+  .map(x=>x.item);
+
+  return{
+    q:buildQuery(g,t,m),
+    items:filtered,
+    rawCount:sd.items.length
+  }
+}
+
+async function analyzePair(g,t,key,m,p,light=false){
+
+  const search=await fetchSearch(
+    g,t,key,m,p,light?12:50
+  );
+
+  const ids=search.items
+  .map(x=>x.id.videoId)
+  .filter(Boolean);
+
+  if(!ids.length)
+    return{
+      genre:g,
+      theme:t,
+      query:search.q,
+      empty:true,
+      quality:0,
+      score:0
+    };
+
+  const vu=new URL(API+"/videos");
+
+  vu.search=new URLSearchParams({
+    part:"snippet,statistics",
+    id:ids.join(","),
+    key
+  });
+
+  const vd=await api(vu);
+
+  if(light){
+
+    const vids=vd.items.map(v=>({
+      views:Number(v.statistics.viewCount||0),
+      age:daysOld(v.snippet.publishedAt)
+    }));
+
+    const avgVelocity=
+      vids.reduce((a,v)=>a+v.views/v.age,0)/vids.length;
+
+    const recent30=
+      vids.filter(v=>v.age<=30).length/vids.length;
+
+    const quality=
+      search.rawCount?ids.length/search.rawCount:0;
+
+    const score=Math.round(
+      logScore(avgVelocity,20,15000)*.55+
+      recent30*100*.25+
+      quality*100*.20
+    );
+
+    return{
+      genre:g,
+      theme:t,
+      query:search.q,
+      empty:false,
+      light:true,
+      avgVelocity,
+      recent30,
+      quality,
+      score
+    }
+  }
+
+  const cids=[
+    ...new Set(vd.items.map(v=>v.snippet.channelId))
+  ];
+
+  const cu=new URL(API+"/channels");
+
+  cu.search=new URLSearchParams({
+    part:"statistics",
+    id:cids.join(","),
+    key
+  });
+
+  const cd=await api(cu),
+  cm={};
+
+  cd.items.forEach(c=>
+    cm[c.id]=Number(c.statistics.subscriberCount||0)
+  );
+
+  const videos=vd.items
+  .map(v=>{
+
+    const views=Number(v.statistics.viewCount||0),
+    subs=cm[v.snippet.channelId]||0,
+    age=daysOld(v.snippet.publishedAt);
+
+    return{
+      id:v.id,
+      title:v.snippet.title,
+      channel:v.snippet.channelTitle,
+      channelId:v.snippet.channelId,
+      thumb:v.snippet.thumbnails?.medium?.url||"",
+      views,
+      subs,
+      age,
+      velocity:views/age,
+      breakout:subs>0?views/subs:0
+    }
+
+  })
+  .sort((a,b)=>b.velocity-a.velocity);
+
+  const avgVelocity=
+    videos.reduce((a,v)=>a+v.velocity,0)/videos.length;
+
+  const smallBreakouts=
+    videos.filter(
+      v=>v.subs>0&&v.subs<=20000&&v.breakout>=2
+    ).length/videos.length;
+
+  const bigChannels=
+    videos.filter(
+      v=>v.subs>=250000
+    ).length/videos.length;
+
+  const uniqueRatio=
+    new Set(videos.map(v=>v.channelId)).size/videos.length;
+
+  const by={};
+
+  videos.forEach(v=>
+    by[v.channelId]=(by[v.channelId]||0)+v.views
+  );
+
+  const tv=
+    videos.reduce((a,v)=>a+v.views,0);
+
+  const topShare=
+    tv?Math.max(...Object.values(by))/tv:0;
+
+  const recent30=
+    videos.filter(v=>v.age<=30).length/videos.length;
+
+  const quality=
+    search.rawCount?videos.length/search.rawCount:0;
+
+  const demand=
+    logScore(avgVelocity,20,20000);
+
+  const momentum=
+    clamp(
+      recent30*65+
+      logScore(avgVelocity,10,5000)*.35
+    );
+
+  const competition=
+    clamp(
+      100-
+      bigChannels*55-
+      topShare*35
+    );
+
+  const breakout=
+    clamp(
+      smallBreakouts*160
+    );
+
+  const diversity=
+    clamp(
+      uniqueRatio*100
+    );
+
+  const score=Math.round(
+    demand*.28+
+    momentum*.23+
+    competition*.18+
+    breakout*.14+
+    diversity*.09+
+    quality*100*.08
+  );
+
+  return{
+    genre:g,
+    theme:t,
+    query:search.q,
+    videos,
+    avgVelocity,
+    smallBreakouts,
+    bigChannels,
+    uniqueRatio,
+    topShare,
+    quality,
+    demand,
+    momentum,
+    competition,
+    breakout,
+    diversity,
+    score,
+    empty:false
+  }
+}
+
+function saveHistory(r,m,p){
+  history[histKey(m,p,r.genre,r.theme)]={
+    genre:r.genre,
+    theme:r.theme,
+    market:m,
+    period:p,
+    score:r.score,
+    ts:Date.now()
+  };
+
+  saveJSON(HISTORY_KEY,history)
+}
+
+function verdict(s){
+  if(s>=80)return"🔥 강한 진입 후보";
+  if(s>=68)return"🟢 유망 후보";
+  if(s>=55)return"🟡 추가 검증";
+  return"🔴 우선순위 낮음"
+}
+
+function renderResult(r){
+
+  if(r.empty)
+    return`
+      <div class="card">
+        <div class="kw">${r.theme} × ${r.genre}</div>
+        <div class="hint">
+          관련성 필터를 통과한 최근 영상이 거의 없습니다.
+        </div>
+      </div>
+    `;
+
+  const mets=[
+    ["Demand",r.demand],
+    ["Momentum",r.momentum],
+    ["Competition 기회",r.competition],
+    ["Breakout",r.breakout],
+    ["Diversity",r.diversity]
+  ];
+
+  return`
+    <div class="card">
+
+      <div class="top">
+        <div>
+          <div class="kw">${r.theme} × ${r.genre}</div>
+          <div class="verdict">${verdict(r.score)}</div>
+        </div>
+
+        <div class="score">
+          ${r.score}
+          <span style="font-size:11px;color:var(--sub)"> /100</span>
+        </div>
+      </div>
+
+      <div class="metrics">
+        ${mets.map(([n,v])=>`
+          <div class="metric">
+            <small>${n}</small>
+            <b>${Math.round(v)}</b>
+            <div class="bar">
+              <i style="width:${Math.round(v)}%"></i>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="secondary">
+
+        <span>
+          평균 조회 속도
+          <b>${fmt(r.avgVelocity)}/day</b>
+        </span>
+
+        <span>
+          소형채널 돌파
+          <b>${Math.round(r.smallBreakouts*100)}%</b>
+        </span>
+
+        <span>
+          대형채널 비율
+          <b>${Math.round(r.bigChannels*100)}%</b>
+        </span>
+
+        <span>
+          최대 채널 점유
+          <b>${Math.round(r.topShare*100)}%</b>
+        </span>
+
+        <span>
+          관련성 통과율
+          <b>${Math.round(r.quality*100)}%</b>
+        </span>
+
+      </div>
+
+      <div class="vgrid">
+        ${r.videos.slice(0,8).map(v=>`
+          <a
+            class="vcard"
+            href="https://youtube.com/watch?v=${v.id}"
+            target="_blank"
+          >
+            <img src="${v.thumb}">
+            <div class="vb">
+              <div class="vt">${v.title}</div>
+              <div class="vm">
+                ${v.channel}
+                · ${fmt(v.views)} views
+                · ${fmt(v.velocity)}/day
+                ${v.subs<=20000?" · 🌱":""}
+              </div>
+            </div>
+          </a>
+        `).join("")}
+      </div>
+
+    </div>
+  `
+}
+
+$("clearResults").onclick=()=>{
+  $("results").innerHTML="";
+  $("status").textContent="결과를 초기화했습니다."
+};
+
+$("run").onclick=async()=>{
+
+  const key=$("key").value.trim();
+
+  if(!key){
+    $("status").className="status err";
+    $("status").textContent="YouTube API 키를 입력해주세요.";
+    return
+  }
+
+  let genres=selected("genreCheck"),
+  themes=selected("themeCheck"),
+  cg=$("customGenre").value.trim(),
+  ct=$("customTheme").value.trim();
+
+  if(cg)genres.push(cg);
+  if(ct)themes.push(ct);
+
+  if(!genres.length||!themes.length){
+    $("status").className="status err";
+    $("status").textContent="장르와 테마를 각각 하나 이상 선택해주세요.";
+    return
+  }
+
+  const combos=[];
+
+  themes.forEach(t=>
+    genres.forEach(g=>
+      combos.push({g,t})
+    )
+  );
+
+  if(combos.length>12){
+    $("status").className="status err";
+    $("status").textContent=
+      `현재 ${combos.length}개 조합입니다. 정밀 분석은 12개 이하로 선택해주세요.`;
+    return
+  }
+
+  $("run").disabled=true;
+  $("status").className="status";
+
+  const m=$("market").value,
+  p=Number($("period").value),
+  results=[];
+
+  for(let i=0;i<combos.length;i++){
+
+    const c=combos[i];
+
+    $("status").textContent=
+      `정밀 분석 중 ${i+1}/${combos.length} · ${c.t} × ${c.g}`;
+
+    try{
+
+      const r=await analyzePair(
+        c.g,c.t,key,m,p,false
+      );
+
+      results.push(r);
+      saveHistory(r,m,p)
+
+    }catch(e){
+
+      $("status").className="status err";
+      $("status").textContent=e.message;
+      $("run").disabled=false;
+      return
+
+    }
+  }
+
+  results.sort((a,b)=>
+    (b.score||0)-(a.score||0)
+  );
+
+  $("results").innerHTML=
+    `<div class="section">Niche Score Ranking</div>`+
+    results.map(renderResult).join("");
+
+  $("status").textContent=
+    `${results.length}개 조합 정밀 분석 완료`;
+
+  $("run").disabled=false;
+
+  renderTrees();
+  updateSummary()
+};
+
+
+function seededShuffle(arr, seed){
+
+  let x=seed>>>0;
+  const a=arr.slice();
+
+  for(let i=a.length-1;i>0;i--){
+
+    x=(1664525*x+1013904223)>>>0;
+
+    const j=x%(i+1);
+
+    [a[i],a[j]]=[a[j],a[i]]
+
+  }
+
+  return a
+}
+
+function buildBalancedQueue(){
+
+  const themeGroups=
+    THEMES.map(
+      ([name,items],gi)=>({
+        name,
+        items:seededShuffle(items,101+gi)
+      })
+    );
+
+  const genreGroups=
+    GENRES.map(
+      ([name,items],gi)=>({
+        name,
+        items:seededShuffle(items,701+gi)
+      })
+    );
+
+  const buckets=[];
+
+  themeGroups.forEach((tg,tgi)=>{
+
+    genreGroups.forEach((gg,ggi)=>{
+
+      const local=[];
+
+      tg.items.forEach((theme,ti)=>{
+
+        gg.items.forEach((genre,gi)=>{
+
+          local.push({
+            genre,
+            theme,
+            tgi,
+            ggi,
+            ti,
+            gi
+          })
+
+        })
+
+      });
+
+      buckets.push(
+        seededShuffle(
+          local,
+          10007+tgi*97+ggi*193
+        )
+      )
+
+    })
+
+  });
+
+  const q=[];
+
+  let round=0,
+  remaining=true;
+
+  while(remaining){
+
+    remaining=false;
+
+    const ordered=
+      buckets.map(
+        (b,i)=>
+        buckets[
+          (i+round)%buckets.length
+        ]
+      );
+
+    ordered.forEach(b=>{
+
+      if(round<b.length){
+
+        q.push(b[round]);
+        remaining=true
+
+      }
+
+    });
+
+    round++
+
+  }
+
+  return q.map(
+    ({genre,theme})=>({
+      genre,
+      theme
+    })
+  )
+}
+
+function ensureScan(){
+
+  const m=$("market").value,
+  p=Number($("period").value);
+
+  if(
+    !scan.queue.length||
+    scan.market!==m||
+    scan.period!==p||
+    scan.mode!=="balanced-v27"
+  ){
+
+    scan={
+      queue:buildBalancedQueue(),
+      cursor:0,
+      results:{},
+      deepResults:{},
+      market:m,
+      period:p,
+      mode:"balanced-v27"
+    };
+
+    saveJSON(SCAN_KEY,scan)
+
+  }
+}
+
+function scanId(c){
+  return`${c.genre}|||${c.theme}`
+}
+
+function updateScanProgress(){
+
+  const total=scan.queue?.length||0,
+  done=scan.cursor||0,
+  pct=total?done/total*100:0;
+
+  $("scanBar").style.width=
+    pct+"%";
+
+  $("scanProgress").textContent=
+    total
+    ?`균형 스카우트 ${done.toLocaleString()} / ${total.toLocaleString()} 조합 (${pct.toFixed(1)}%) · 저장 결과 ${Object.keys(scan.results||{}).length}개`
+    :"아직 시장 스카우트를 시작하지 않았습니다."
+}
+
+function scoutCandidates(){
+
+  return Object.values(scan.results||{})
+  .filter(
+    r=>
+    !r.empty&&
+    (r.quality||0)>=0.25
+  )
+  .sort(
+    (a,b)=>
+    (b.score||0)-
+    (a.score||0)
+  )
+}
+
+function renderScanRanking(){
+
+  const vals=
+    scoutCandidates()
+    .slice(0,30);
+
+  const excluded=
+    Object.values(scan.results||{})
+    .filter(
+      r=>
+      !r.empty&&
+      (r.quality||0)<0.25
+    ).length;
+
+  $("scanRanking").innerHTML=
+
+    `<div class="section">
+      Scout Ranking · 시장 전체 후보
+    </div>`
+
+    +
+
+    (
+      vals.length
+      ?
+
+      `<div class="card">
+
+        <div class="hint" style="margin-bottom:10px">
+          관련성 25% 미만 ${excluded}개는 랭킹에서 제외
+          · 현재 ${Object.keys(scan.results||{}).length}개 스카우트 기준
+        </div>
+
+        <table class="ranktable">
+
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>조합</th>
+              <th>Scout</th>
+              <th>조회속도</th>
+              <th>관련성</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            ${vals.map((r,i)=>`
+              <tr>
+                <td>${i+1}</td>
+
+                <td>
+                  <b>
+                    ${r.theme}
+                    ×
+                    ${r.genre}
+                  </b>
+                </td>
+
+                <td class="num">
+                  ${r.score}
+                </td>
+
+                <td class="num">
+                  ${fmt(r.avgVelocity)}/day
+                </td>
+
+                <td class="num">
+                  ${Math.round((r.quality||0)*100)}%
+                </td>
+
+              </tr>
+            `).join("")}
+
+          </tbody>
+
+        </table>
+
+      </div>`
+
+      :
+
+      `<div class="hint">
+        관련성 기준을 통과한 스카우트 결과가 아직 없습니다.
+      </div>`
+    )
+}
+
+function renderDeepRanking(){
+
+  const vals=
+    Object.values(scan.deepResults||{})
+    .filter(r=>!r.empty)
+    .sort(
+      (a,b)=>
+      (b.score||0)-
+      (a.score||0)
+    );
+
+  if(!vals.length)return;
+
+  $("results").innerHTML=
+
+    `<div class="section">
+      Final Niche Ranking · 정밀 분석
+    </div>`
+
+    +
+
+    vals
+    .map(renderResult)
+    .join("")
+}
+
+$("scanTopBtn").onclick=()=>{
+  renderScanRanking();
+  renderDeepRanking()
+};
+
+$("resetScanBtn").onclick=()=>{
+
+  if(
+    confirm(
+      "V2.7 시장 스카우트와 정밀 분석 기록을 초기화할까요?"
+    )
+  ){
+
+    scan={
+      queue:[],
+      cursor:0,
+      results:{},
+      deepResults:{},
+      market:null,
+      period:null,
+      mode:"balanced-v27"
+    };
+
+    saveJSON(
+      SCAN_KEY,
+      scan
+    );
+
+    updateScanProgress();
+
+    $("scanRanking").innerHTML="";
+    $("results").innerHTML=""
+
+  }
+};
+
+$("scanBtn").onclick=async()=>{
+
+  const key=
+    $("key").value.trim();
+
+  if(!key){
+
+    $("status").className=
+      "status err";
+
+    $("status").textContent=
+      "YouTube API 키를 입력해주세요.";
+
+    return
+
+  }
+
+  ensureScan();
+
+  const batch=
+    Number(
+      $("batchSize").value
+    );
+
+  const start=
+    scan.cursor;
+
+  const end=
+    Math.min(
+      start+batch,
+      scan.queue.length
+    );
+
+  if(
+    start>=scan.queue.length
+  ){
+
+    $("status").textContent=
+      "1단계 균형 스카우트가 완료되었습니다.";
+
+    renderScanRanking();
+
+    return
+  }
+
+  $("scanBtn").disabled=true;
+
+  $("status").className=
+    "status";
+
+  for(
+    let i=start;
+    i<end;
+    i++
+  ){
+
+    const c=
+      scan.queue[i];
+
+    $("status").textContent=
+      `균형 스카우트 ${i+1}/${scan.queue.length} · ${c.theme} × ${c.genre}`;
+
+    try{
+
+      const r=
+        await analyzePair(
+          c.genre,
+          c.theme,
+          key,
+          scan.market,
+          scan.period,
+          true
+        );
+
+      scan.results[
+        scanId(c)
+      ]=r;
+
+      scan.cursor=
+        i+1;
+
+      saveHistory(
+        r,
+        scan.market,
+        scan.period
+      );
+
+      saveJSON(
+        SCAN_KEY,
+        scan
+      );
+
+      updateScanProgress()
+
+    }catch(e){
+
+      $("status").className=
+        "status err";
+
+      $("status").textContent=
+        e.message;
+
+      $("scanBtn").disabled=false;
+
+      return
+
+    }
+  }
+
+  $("status").textContent=
+    `이번 배치 ${end-start}개 완료 · 전체 ${scan.cursor}/${scan.queue.length} · 여러 테마/장르군을 교차 탐색했습니다.`;
+
+  $("scanBtn").disabled=false;
+
+  renderTrees();
+  updateSummary();
+  renderScanRanking()
+};
+
+$("deepBtn").onclick=async()=>{
+
+  const key=
+    $("key").value.trim();
+
+  if(!key){
+
+    $("status").className=
+      "status err";
+
+    $("status").textContent=
+      "YouTube API 키를 입력해주세요.";
+
+    return
+  }
+
+  ensureScan();
+
+  const n=
+    Number(
+      $("deepCount").value
+    );
+
+  const candidates=
+    scoutCandidates()
+    .filter(
+      r=>
+      !(scan.deepResults||{})[
+        scanId(r)
+      ]
+    )
+    .slice(0,n);
+
+  if(!candidates.length){
+
+    $("status").textContent=
+      "정밀 분석할 새 후보가 없습니다. 먼저 균형 스카우트를 더 진행해보세요.";
+
+    renderDeepRanking();
+
+    return
+  }
+
+  $("deepBtn").disabled=true;
+
+  $("status").className=
+    "status";
+
+  if(!scan.deepResults)
+    scan.deepResults={};
+
+  for(
+    let i=0;
+    i<candidates.length;
+    i++
+  ){
+
+    const c=
+      candidates[i];
+
+    $("status").textContent=
+      `TOP 후보 정밀 분석 ${i+1}/${candidates.length} · ${c.theme} × ${c.genre}`;
+
+    try{
+
+      const r=
+        await analyzePair(
+          c.genre,
+          c.theme,
+          key,
+          scan.market,
+          scan.period,
+          false
+        );
+
+      scan.deepResults[
+        scanId(c)
+      ]=r;
+
+      saveHistory(
+        r,
+        scan.market,
+        scan.period
+      );
+
+      saveJSON(
+        SCAN_KEY,
+        scan
+      )
+
+    }catch(e){
+
+      $("status").className=
+        "status err";
+
+      $("status").textContent=
+        e.message;
+
+      $("deepBtn").disabled=false;
+
+      return
+
+    }
+  }
+
+  $("status").textContent=
+    `TOP 후보 ${candidates.length}개 정밀 분석 완료`;
+
+  $("deepBtn").disabled=false;
+
+  renderTrees();
+  updateSummary();
+  renderScanRanking();
+  renderDeepRanking()
+};
+
+updateScanProgress();
+renderScanRanking();
+renderDeepRanking();
+
+</script>
+
+<script>
+  (() => {
+  
+  /* =========================================================
+     NICHE FINDER V2.8 SMART SCOUT PATCH
+     - V2.7 결과 승계
+     - Smart Scout
+     - Quota 감지 / 자동 중단
+     - 다음날 이어하기
+     - 정밀분석 여부 표시
+  ========================================================= */
+  
+  const V28_SCAN_KEY = "nicheFinderV28Scan";
+  const V28_QUOTA_KEY = "nicheFinderV28Quota";
+  
+  /* ---------- 화면 버전 변경 ---------- */
+  
+  document.title = "Niche Finder V2.8";
+  
+  const versionEl = document.querySelector(".mono");
+  if(versionEl) versionEl.textContent = "NICHE FINDER / V2.8";
+  
+  const lede = document.querySelector(".lede");
+  if(lede){
+    lede.textContent =
+      "기존 스카우트 결과를 학습해 좋은 신호가 나온 장르·테마 주변을 더 많이 탐색하는 Smart Scout 방식입니다. 아직 탐색하지 않은 영역도 계속 섞어서 살펴보고, YouTube API quota가 끝나면 자동으로 안전하게 중단합니다.";
+  }
+  
+  
+  /* ---------- 공용 ---------- */
+  
+  function v28Load(key, fallback){
+    try{
+      const value = JSON.parse(localStorage.getItem(key));
+      return value ?? fallback;
+    }catch{
+      return fallback;
+    }
+  }
+  
+  function v28Save(key, value){
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+  
+  function v28LocalDay(){
+    const d = new Date();
+  
+    return [
+      d.getFullYear(),
+      String(d.getMonth()+1).padStart(2,"0"),
+      String(d.getDate()).padStart(2,"0")
+    ].join("-");
+  }
+  
+  function v28PairId(item){
+    return `${item.genre}|||${item.theme}`;
+  }
+  
+  
+  /* =========================================================
+     1. V2.7 → V2.8 데이터 승계
+  ========================================================= */
+  
+  const oldV27 = v28Load("nicheFinderV27Scan", null);
+  let savedV28 = v28Load(V28_SCAN_KEY, null);
+  
+  if(!savedV28){
+  
+    if(oldV27){
+  
+      savedV28 = {
+        results: oldV27.results || {},
+        deepResults: oldV27.deepResults || {},
+        market: oldV27.market || $("market").value,
+        period: oldV27.period || Number($("period").value),
+        mode: "smart-v28",
+        migratedFromV27: true,
+        createdAt: Date.now()
+      };
+  
+    }else{
+  
+      savedV28 = {
+        results: {},
+        deepResults: {},
+        market: $("market").value,
+        period: Number($("period").value),
+        mode: "smart-v28",
+        createdAt: Date.now()
+      };
+  
+    }
+  
+    v28Save(V28_SCAN_KEY, savedV28);
+  }
+  
+  /*
+   기존 코드의 scan 변수를 V2.8 데이터로 교체.
+   V2.7의 144개가 있다면 여기서 그대로 이어받음.
+  */
+  
+  scan = savedV28;
+  
+  
+  /* =========================================================
+     2. QUOTA 기록
+  ========================================================= */
+  
+  let v28Quota = v28Load(
+    V28_QUOTA_KEY,
+    {
+      day: v28LocalDay(),
+      searchCalls: 0,
+      quotaHit: false
+    }
+  );
+  
+  if(v28Quota.day !== v28LocalDay()){
+  
+    v28Quota = {
+      day: v28LocalDay(),
+      searchCalls: 0,
+      quotaHit: false
+    };
+  
+    v28Save(V28_QUOTA_KEY, v28Quota);
+  }
+  
+  function v28NoteSearch(){
+  
+    v28Quota.searchCalls++;
+  
+    v28Save(
+      V28_QUOTA_KEY,
+      v28Quota
+    );
+  
+    v28RenderQuota();
+  }
+  
+  function v28QuotaExceeded(error){
+  
+    return /quota|search queries per day|dailylimitexceeded/i
+      .test(
+        String(error?.message || error)
+      );
+  }
+  
+  function v28SetQuotaHit(){
+  
+    v28Quota.quotaHit = true;
+  
+    v28Save(
+      V28_QUOTA_KEY,
+      v28Quota
+    );
+  
+    v28RenderQuota();
+  }
+  
+  
+  /* =========================================================
+     3. 기존 search 함수 감싸기
+  ========================================================= */
+  
+  const v27FetchSearch = fetchSearch;
+  
+  fetchSearch = async function(
+    genre,
+    theme,
+    key,
+    market,
+    period,
+    maxResults=50
+  ){
+  
+    v28NoteSearch();
+  
+    return await v27FetchSearch(
+      genre,
+      theme,
+      key,
+      market,
+      period,
+      maxResults
+    );
+  };
+  
+  
+  /* =========================================================
+     4. QUOTA UI 추가
+  ========================================================= */
+  
+  const scanBox =
+    document.querySelector(".scanbox");
+  
+  if(scanBox){
+  
+    const oldTitle =
+      scanBox.querySelector("b");
+  
+    if(oldTitle)
+      oldTitle.textContent =
+        "🧠 1단계 · Smart Scout";
+  
+    const firstHint =
+      scanBox.querySelector(".hint");
+  
+    if(firstHint){
+  
+      firstHint.textContent =
+        "5,000개를 순서대로 전부 확인하지 않습니다. 지금까지의 결과를 학습해 유망한 장르·테마 주변을 더 많이 탐색하고, 일정 비율은 아직 안 본 영역을 탐색합니다.";
+  
+    }
+  
+    const quotaPanel =
+      document.createElement("div");
+  
+    quotaPanel.id =
+      "v28QuotaPanel";
+  
+    quotaPanel.style.cssText =
+      `
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin:14px 0;
+      `;
+  
+    quotaPanel.innerHTML =
+      `
+      <div style="
+        background:var(--bg);
+        border:1px solid var(--line);
+        border-radius:9px;
+        padding:10px;
+      ">
+        <div class="hint">
+          오늘 V2.8 Search 요청
+        </div>
+  
+        <b id="v28SearchCount">
+          0회
+        </b>
+      </div>
+  
+      <div style="
+        background:var(--bg);
+        border:1px solid var(--line);
+        border-radius:9px;
+        padding:10px;
+      ">
+        <div class="hint">
+          누적 Scout
+        </div>
+  
+        <b id="v28SavedCount">
+          0개
+        </b>
+      </div>
+  
+      <div style="
+        background:var(--bg);
+        border:1px solid var(--line);
+        border-radius:9px;
+        padding:10px;
+      ">
+        <div class="hint">
+          API 상태
+        </div>
+  
+        <b id="v28QuotaState">
+          사용 가능
+        </b>
+      </div>
+      `;
+  
+    const progress =
+      scanBox.querySelector(".progress");
+  
+    if(progress)
+      progress.before(quotaPanel);
+  }
+  
+  function v28RenderQuota(){
+  
+    const search =
+      document.getElementById(
+        "v28SearchCount"
+      );
+  
+    const saved =
+      document.getElementById(
+        "v28SavedCount"
+      );
+  
+    const state =
+      document.getElementById(
+        "v28QuotaState"
+      );
+  
+    if(search)
+      search.textContent =
+        `${v28Quota.searchCalls}회`;
+  
+    if(saved)
+      saved.textContent =
+        `${Object.keys(scan.results || {}).length}개`;
+  
+    if(state){
+  
+      if(v28Quota.quotaHit){
+  
+        state.textContent =
+          "오늘 quota 종료";
+  
+        state.style.color =
+          "var(--warn)";
+  
+      }else{
+  
+        state.textContent =
+          "사용 가능";
+  
+        state.style.color =
+          "var(--signal)";
+  
+      }
+  
+    }
+  }
+  
+  
+  /* =========================================================
+     5. SMART SCOUT 알고리즘
+  ========================================================= */
+  
+  function v28AllPairs(){
+  
+    const pairs=[];
+  
+    allThemes().forEach(
+      theme => {
+  
+        allGenres().forEach(
+          genre => {
+  
+            pairs.push({
+              genre,
+              theme
+            });
+  
+          }
+        );
+  
+      }
+    );
+  
+    return pairs;
+  }
+  
+  
+  /*
+   지금까지 결과를 이용해
+   장르별 / 테마별 평균 신호 계산
+  */
+  
+  function v28Signals(){
+  
+    const genreScores = {};
+    const themeScores = {};
+  
+    const genreSeen = {};
+    const themeSeen = {};
+  
+    Object.values(
+      scan.results || {}
+    )
+    .forEach(result => {
+  
+      if(result.empty)
+        return;
+  
+      const quality =
+        Math.max(
+          .1,
+          result.quality || 0
+        );
+  
+      /*
+       관련성이 높은 결과일수록
+       학습에 더 크게 반영
+      */
+  
+      const adjusted =
+        (result.score || 0)
+        *
+        (
+          .55 +
+          quality * .45
+        );
+  
+      if(!genreScores[result.genre])
+        genreScores[result.genre]=[];
+  
+      if(!themeScores[result.theme])
+        themeScores[result.theme]=[];
+  
+      genreScores[result.genre]
+        .push(adjusted);
+  
+      themeScores[result.theme]
+        .push(adjusted);
+  
+      genreSeen[result.genre] =
+        (genreSeen[result.genre] || 0)
+        + 1;
+  
+      themeSeen[result.theme] =
+        (themeSeen[result.theme] || 0)
+        + 1;
+  
+    });
+  
+  
+    function averages(object){
+  
+      const result={};
+  
+      Object.entries(object)
+        .forEach(
+          ([key, values]) => {
+  
+            result[key] =
+              values.reduce(
+                (a,b)=>a+b,
+                0
+              )
+              /
+              values.length;
+  
+          }
+        );
+  
+      return result;
+    }
+  
+  
+    return {
+  
+      genreAvg:
+        averages(genreScores),
+  
+      themeAvg:
+        averages(themeScores),
+  
+      genreSeen,
+  
+      themeSeen
+  
+    };
+  }
+  
+  
+  /*
+   exploitation:
+     이미 좋은 신호가 나온 영역
+  
+   exploration:
+     아직 덜 조사한 영역
+  
+   약 20%는 exploration 성격을 강하게 줌.
+  */
+  
+  function v28Priority(
+    candidate,
+    step,
+    signals
+  ){
+  
+    const genreSignal =
+      signals.genreAvg[
+        candidate.genre
+      ] ?? 45;
+  
+    const themeSignal =
+      signals.themeAvg[
+        candidate.theme
+      ] ?? 45;
+  
+    const genreCount =
+      signals.genreSeen[
+        candidate.genre
+      ] || 0;
+  
+    const themeCount =
+      signals.themeSeen[
+        candidate.theme
+      ] || 0;
+  
+  
+    const learned =
+      genreSignal * .52
+      +
+      themeSignal * .48;
+  
+  
+    const exploration =
+      Math.max(
+        0,
+        18 -
+        Math.min(
+          18,
+          genreCount * 1.7
+          +
+          themeCount * 1.25
+        )
+      );
+  
+  
+    /*
+     동일 점수일 때
+     항상 같은 조합만 선택되지 않도록
+     deterministic jitter
+    */
+  
+    let hash =
+      2166136261;
+  
+    const text =
+      `${candidate.genre}|${candidate.theme}`;
+  
+    for(
+      let i=0;
+      i<text.length;
+      i++
+    ){
+  
+      hash ^=
+        text.charCodeAt(i);
+  
+      hash =
+        Math.imul(
+          hash,
+          16777619
+        );
+  
+    }
+  
+    const jitter =
+      (
+        (hash>>>0)%1000
+      )
+      /
+      1000
+      *
+      8;
+  
+  
+    /*
+     5번째마다 exploration 강화
+    */
+  
+    if(step % 5 === 4){
+  
+      return (
+        exploration * 2.2
+        +
+        learned * .35
+        +
+        jitter
+      );
+  
+    }
+  
+  
+    return (
+      learned
+      +
+      exploration
+      +
+      jitter
+    );
+  }
+  
+  
+  function v28PickNext(step=0){
+  
+    const signals =
+      v28Signals();
+  
+    const existing =
+      scan.results || {};
+  
+    let best=null;
+    let bestScore=-Infinity;
+  
+  
+    for(
+      const candidate
+      of v28AllPairs()
+    ){
+  
+      if(
+        existing[
+          v28PairId(candidate)
+        ]
+      )
+        continue;
+  
+  
+      const priority =
+        v28Priority(
+          candidate,
+          step,
+          signals
+        );
+  
+  
+      if(priority > bestScore){
+  
+        bestScore =
+          priority;
+  
+        best =
+          candidate;
+  
+      }
+  
+    }
+  
+  
+    return best;
+  }
+  
+  
+  /* =========================================================
+     6. 후보 랭킹
+  ========================================================= */
+  
+  scoutCandidates =
+  function(){
+  
+    return Object.values(
+      scan.results || {}
+    )
+  
+    .filter(
+      result =>
+        !result.empty
+        &&
+        (result.quality || 0)
+        >= .25
+    )
+  
+    .sort(
+      (a,b)=>
+        (b.score || 0)
+        -
+        (a.score || 0)
+    );
+  
+  };
+  
+  
+  renderScanRanking =
+  function(){
+  
+    const candidates =
+      scoutCandidates()
+      .slice(0,30);
+  
+    const allResults =
+      Object.values(
+        scan.results || {}
+      );
+  
+    const excluded =
+      allResults.filter(
+        result =>
+          !result.empty
+          &&
+          (result.quality || 0)
+          < .25
+      ).length;
+  
+  
+    $("scanRanking").innerHTML =
+  
+      `
+      <div class="section">
+        Smart Scout Ranking
+      </div>
+      `
+  
+      +
+  
+      (
+        candidates.length
+  
+        ?
+  
+        `
+        <div class="card">
+  
+        <div class="hint"
+        style="margin-bottom:10px">
+  
+        관련성 25% 미만
+        ${excluded}개 제외
+  
+        · 총
+        ${allResults.length}개
+        Scout
+  
+        </div>
+  
+        <table class="ranktable">
+  
+        <thead>
+  
+        <tr>
+  
+        <th>#</th>
+  
+        <th>조합</th>
+  
+        <th>Scout</th>
+  
+        <th>조회속도</th>
+  
+        <th>관련성</th>
+  
+        <th>정밀</th>
+  
+        </tr>
+  
+        </thead>
+  
+        <tbody>
+  
+        ${candidates
+          .map(
+            (result,index)=>{
+  
+              const deepDone =
+                !!(
+                  scan.deepResults || {}
+                )[
+                  v28PairId(result)
+                ];
+  
+              return `
+  
+              <tr>
+  
+              <td>
+              ${index+1}
+              </td>
+  
+              <td>
+              <b>
+              ${result.theme}
+              ×
+              ${result.genre}
+              </b>
+              </td>
+  
+              <td class="num">
+              ${result.score}
+              </td>
+  
+              <td class="num">
+              ${fmt(result.avgVelocity)}
+              /day
+              </td>
+  
+              <td class="num">
+              ${Math.round(
+                (result.quality||0)
+                *100
+              )}%
+              </td>
+  
+              <td>
+  
+              ${
+                deepDone
+  
+                ?
+  
+                `<span
+                class="hist done">
+                ✓ 완료
+                </span>`
+  
+                :
+  
+                `<span
+                class="hist">
+                미분석
+                </span>`
+              }
+  
+              </td>
+  
+              </tr>
+              `;
+  
+            }
+          )
+          .join("")
+        }
+  
+        </tbody>
+  
+        </table>
+  
+        </div>
+        `
+  
+        :
+  
+        `
+        <div class="hint">
+        관련성 기준을 통과한
+        후보가 아직 없습니다.
+        </div>
+        `
+      );
+  
+  };
+  
+  
+  /* =========================================================
+     7. 진행률
+  ========================================================= */
+  
+  updateScanProgress =
+  function(){
+  
+    const completed =
+      Object.keys(
+        scan.results || {}
+      ).length;
+  
+    const total =
+      allGenres().length
+      *
+      allThemes().length;
+  
+    const percent =
+      total
+      ?
+      completed / total * 100
+      :
+      0;
+  
+  
+    $("scanBar").style.width =
+      percent + "%";
+  
+  
+    $("scanProgress").textContent =
+  
+      `Smart Scout
+      ${completed.toLocaleString()}
+      /
+      ${total.toLocaleString()}
+      (${percent.toFixed(1)}%)
+  
+      ${
+        scan.migratedFromV27
+        ?
+        " · V2.7 기록 승계"
+        :
+        ""
+      }`;
+  
+  
+    v28RenderQuota();
+  
+  };
+  
+  
+  /* =========================================================
+     8. SMART SCOUT 버튼
+  ========================================================= */
+  
+  $("scanBtn").textContent =
+    "Smart Scout 시작 / 이어서";
+  
+  
+  $("scanBtn").onclick =
+  async()=>{
+  
+    const key =
+      $("key")
+      .value
+      .trim();
+  
+  
+    if(!key){
+  
+      $("status").className =
+        "status err";
+  
+      $("status").textContent =
+        "YouTube API 키를 입력해주세요.";
+  
+      return;
+  
+    }
+  
+  
+    /*
+     날짜가 바뀌었으면 quota flag 자동 리셋
+    */
+  
+    if(
+      v28Quota.day
+      !==
+      v28LocalDay()
+    ){
+  
+      v28Quota = {
+  
+        day:
+          v28LocalDay(),
+  
+        searchCalls:0,
+  
+        quotaHit:false
+  
+      };
+  
+      v28Save(
+        V28_QUOTA_KEY,
+        v28Quota
+      );
+  
+    }
+  
+  
+    if(v28Quota.quotaHit){
+  
+      $("status").className =
+        "status err";
+  
+      $("status").textContent =
+        "오늘 Search quota가 이미 끝난 상태입니다. quota가 갱신된 다음 다시 누르면 저장된 위치에서 이어집니다.";
+  
+      return;
+  
+    }
+  
+  
+    const market =
+      $("market").value;
+  
+    const period =
+      Number(
+        $("period").value
+      );
+  
+  
+    /*
+     시장/기간이 같으면 기존 144개 유지
+    */
+  
+    if(
+      scan.market !== market
+      ||
+      Number(scan.period)
+      !== period
+    ){
+  
+      scan = {
+  
+        results:{},
+  
+        deepResults:{},
+  
+        market,
+  
+        period,
+  
+        mode:"smart-v28",
+  
+        createdAt:
+          Date.now()
+  
+      };
+  
+    }
+  
+  
+    scan.mode =
+      "smart-v28";
+  
+  
+    const batch =
+      Number(
+        $("batchSize").value
+      );
+  
+  
+    $("scanBtn").disabled =
+      true;
+  
+  
+    $("status").className =
+      "status";
+  
+  
+    let completed=0;
+  
+  
+    for(
+      let i=0;
+      i<batch;
+      i++
+    ){
+  
+      const candidate =
+        v28PickNext(i);
+  
+  
+      if(!candidate){
+  
+        $("status").textContent =
+          "모든 조합을 확인했습니다.";
+  
+        break;
+  
+      }
+  
+  
+      $("status").textContent =
+  
+        `Smart Scout
+        ${
+          Object.keys(
+            scan.results || {}
+          ).length + 1
+        }번째
+  
+        ·
+        ${candidate.theme}
+        ×
+        ${candidate.genre}`;
+  
+  
+      try{
+  
+        const result =
+          await analyzePair(
+  
+            candidate.genre,
+  
+            candidate.theme,
+  
+            key,
+  
+            market,
+  
+            period,
+  
+            true
+  
+          );
+  
+  
+        scan.results[
+          v28PairId(candidate)
+        ] =
+          result;
+  
+  
+        completed++;
+  
+  
+        saveHistory(
+          result,
+          market,
+          period
+        );
+  
+  
+        v28Save(
+          V28_SCAN_KEY,
+          scan
+        );
+  
+  
+        updateScanProgress();
+  
+  
+      }catch(error){
+  
+  
+        /*
+         quota 오류는
+         일반 오류와 다르게 처리
+        */
+  
+        if(
+          v28QuotaExceeded(error)
+        ){
+  
+          v28SetQuotaHit();
+  
+  
+          v28Save(
+            V28_SCAN_KEY,
+            scan
+          );
+  
+  
+          $("status").className =
+            "status err";
+  
+  
+          $("status").textContent =
+  
+            `오늘 YouTube Search quota가 끝났습니다.
+            현재 ${
+              Object.keys(
+                scan.results || {}
+              ).length
+            }개까지 안전하게 저장했습니다.
+  
+            다음 quota 갱신 후
+            그대로 이어서 누르면 됩니다.`;
+  
+  
+          $("scanBtn").disabled =
+            false;
+  
+  
+          renderScanRanking();
+  
+  
+          return;
+  
+        }
+  
+  
+        $("status").className =
+          "status err";
+  
+  
+        $("status").textContent =
+          error.message;
+  
+  
+        $("scanBtn").disabled =
+          false;
+  
+  
+        return;
+  
+      }
+  
+    }
+  
+  
+    $("status").textContent =
+  
+      `이번 Smart Scout
+      ${completed}개 완료
+  
+      · 누적
+      ${
+        Object.keys(
+          scan.results || {}
+        ).length
+      }개`;
+  
+  
+    $("scanBtn").disabled =
+      false;
+  
+  
+    renderTrees();
+  
+    updateSummary();
+  
+    renderScanRanking();
+  
+  };
+  
+  
+  /* =========================================================
+     9. TOP 후보 정밀 분석
+  ========================================================= */
+  
+  $("deepBtn").onclick =
+  async()=>{
+  
+    const key =
+      $("key")
+      .value
+      .trim();
+  
+  
+    if(!key){
+  
+      $("status").className =
+        "status err";
+  
+      $("status").textContent =
+        "YouTube API 키를 입력해주세요.";
+  
+      return;
+  
+    }
+  
+  
+    if(v28Quota.quotaHit){
+  
+      $("status").className =
+        "status err";
+  
+      $("status").textContent =
+        "오늘 Search quota가 끝났기 때문에 정밀 분석도 새 검색 요청을 시작할 수 없습니다. 다음 quota 갱신 후 진행해주세요.";
+  
+      return;
+  
+    }
+  
+  
+    const count =
+      Number(
+        $("deepCount").value
+      );
+  
+  
+    if(!scan.deepResults)
+      scan.deepResults={};
+  
+  
+    const candidates =
+      scoutCandidates()
+  
+      .filter(
+        result =>
+          !scan.deepResults[
+            v28PairId(result)
+          ]
+      )
+  
+      .slice(
+        0,
+        count
+      );
+  
+  
+    if(!candidates.length){
+  
+      $("status").textContent =
+        "정밀 분석할 새로운 TOP 후보가 없습니다. Smart Scout를 조금 더 진행해보세요.";
+  
+      return;
+  
+    }
+  
+  
+    $("deepBtn").disabled =
+      true;
+  
+  
+    for(
+      let i=0;
+      i<candidates.length;
+      i++
+    ){
+  
+      const candidate =
+        candidates[i];
+  
+  
+      $("status").textContent =
+  
+        `TOP 후보 정밀 분석
+        ${i+1}
+        /
+        ${candidates.length}
+  
+        ·
+        ${candidate.theme}
+        ×
+        ${candidate.genre}`;
+  
+  
+      try{
+  
+        const result =
+          await analyzePair(
+  
+            candidate.genre,
+  
+            candidate.theme,
+  
+            key,
+  
+            scan.market,
+  
+            scan.period,
+  
+            false
+  
+          );
+  
+  
+        scan.deepResults[
+          v28PairId(candidate)
+        ] =
+          result;
+  
+  
+        saveHistory(
+          result,
+          scan.market,
+          scan.period
+        );
+  
+  
+        v28Save(
+          V28_SCAN_KEY,
+          scan
+        );
+  
+  
+      }catch(error){
+  
+  
+        if(
+          v28QuotaExceeded(error)
+        ){
+  
+          v28SetQuotaHit();
+  
+  
+          v28Save(
+            V28_SCAN_KEY,
+            scan
+          );
+  
+  
+          $("status").className =
+            "status err";
+  
+  
+          $("status").textContent =
+            "정밀 분석 도중 오늘 Search quota가 끝났습니다. 완료된 결과는 저장되어 있습니다.";
+  
+  
+          $("deepBtn").disabled =
+            false;
+  
+  
+          renderScanRanking();
+  
+          renderDeepRanking();
+  
+  
+          return;
+  
+        }
+  
+  
+        $("status").className =
+          "status err";
+  
+  
+        $("status").textContent =
+          error.message;
+  
+  
+        $("deepBtn").disabled =
+          false;
+  
+  
+        return;
+  
+      }
+  
+    }
+  
+  
+    $("status").textContent =
+  
+      `TOP 후보
+      ${candidates.length}개
+      정밀 분석 완료`;
+  
+  
+    $("deepBtn").disabled =
+      false;
+  
+  
+    renderTrees();
+  
+    updateSummary();
+  
+    renderScanRanking();
+  
+    renderDeepRanking();
+  
+  };
+  
+  
+  /* =========================================================
+     10. 초기화 버튼
+  ========================================================= */
+  
+  $("resetScanBtn").textContent =
+    "Smart Scout 기록 초기화";
+  
+  
+  $("resetScanBtn").onclick =
+  ()=>{
+  
+    if(
+      confirm(
+        "V2.8 Smart Scout 결과를 초기화할까요? V2.7에 저장되어 있던 원본 기록은 별도로 남아 있습니다."
+      )
+    ){
+  
+      scan = {
+  
+        results:{},
+  
+        deepResults:{},
+  
+        market:
+          $("market").value,
+  
+        period:
+          Number(
+            $("period").value
+          ),
+  
+        mode:
+          "smart-v28",
+  
+        createdAt:
+          Date.now()
+  
+      };
+  
+  
+      v28Save(
+        V28_SCAN_KEY,
+        scan
+      );
+  
+  
+      updateScanProgress();
+  
+  
+      $("scanRanking")
+        .innerHTML="";
+  
+  
+      $("results")
+        .innerHTML="";
+  
+    }
+  
+  };
+  
+  
+  /* =========================================================
+     11. 최초 실행
+  ========================================================= */
+  
+  updateScanProgress();
+  
+  renderScanRanking();
+  
+  renderDeepRanking();
+  
+  v28RenderQuota();
+  
+  })();
+  </script>
+
+<script>
+  (() => {
+  
+  /* =========================================================
+     NICHE FINDER V2.8 AUTO SCOUT PATCH
+     - 버튼 한 번으로 Smart Scout 계속 실행
+     - 매 배치 종료 후 자동으로 다음 배치 실행
+     - quota 종료 시 자동 정지
+     - 수동 정지 가능
+     - 기존 Scout 데이터 유지
+  ========================================================= */
+  
+  const scanBtn = document.getElementById("scanBtn");
+  const scanBox = document.querySelector(".scanbox");
+  
+  if(!scanBtn || !scanBox){
+    console.error("Auto Scout: Smart Scout 요소를 찾지 못했습니다.");
+    return;
+  }
+  
+  /* ---------- UI 생성 ---------- */
+  
+  const autoWrap = document.createElement("div");
+  
+  autoWrap.style.cssText = `
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  `;
+  
+  autoWrap.innerHTML = `
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    ">
+  
+      <div>
+        <b>⚡ Smart Scout 자동 실행</b>
+  
+        <div class="hint" style="margin-top:4px;">
+          한 번 시작하면 현재 배치 크기만큼 반복 분석합니다.
+          YouTube quota가 끝나거나 직접 정지할 때까지 계속됩니다.
+        </div>
+      </div>
+  
+      <div style="
+        display:flex;
+        gap:8px;
+        flex-wrap:wrap;
+      ">
+  
+        <button
+          type="button"
+          class="run"
+          id="autoScoutStart"
+        >
+          자동 Scout 시작
+        </button>
+  
+        <button
+          type="button"
+          class="ghost"
+          id="autoScoutStop"
+          disabled
+        >
+          자동 실행 정지
+        </button>
+  
+      </div>
+  
+    </div>
+  
+    <div
+      id="autoScoutStatus"
+      class="hint"
+      style="margin-top:10px;"
+    >
+      자동 실행 대기 중
+    </div>
+  `;
+  
+  scanBox.appendChild(autoWrap);
+  
+  
+  const startBtn =
+    document.getElementById("autoScoutStart");
+  
+  const stopBtn =
+    document.getElementById("autoScoutStop");
+  
+  const autoStatus =
+    document.getElementById("autoScoutStatus");
+  
+  
+  /* ---------- 상태 ---------- */
+  
+  let autoRunning = false;
+  let stopRequested = false;
+  
+  
+  /* ---------- 유틸 ---------- */
+  
+  function sleep(ms){
+    return new Promise(
+      resolve =>
+        setTimeout(resolve, ms)
+    );
+  }
+  
+  
+  function getScoutCount(){
+  
+    const el =
+      document.getElementById(
+        "v28SavedCount"
+      );
+  
+    if(!el)
+      return 0;
+  
+    const number =
+      parseInt(
+        el.textContent
+          .replace(/[^\d]/g,""),
+        10
+      );
+  
+    return Number.isFinite(number)
+      ? number
+      : 0;
+  }
+  
+  
+  function quotaEnded(){
+  
+    const quota =
+      document.getElementById(
+        "v28QuotaState"
+      );
+  
+    if(!quota)
+      return false;
+  
+    const text =
+      quota.textContent
+        .toLowerCase();
+  
+    return (
+      text.includes("quota 종료") ||
+      text.includes("쿼터 종료")
+    );
+  }
+  
+  
+  function updateAutoUI(){
+  
+    startBtn.disabled =
+      autoRunning;
+  
+    stopBtn.disabled =
+      !autoRunning;
+  
+    startBtn.textContent =
+      autoRunning
+        ? "자동 Scout 실행 중…"
+        : "자동 Scout 시작";
+  }
+  
+  
+  /*
+   scanBtn이 한 배치를 끝낼 때까지 기다림
+  */
+  
+  async function waitForBatch(){
+  
+    let started = false;
+  
+    for(
+      let i=0;
+      i<3600;
+      i++
+    ){
+  
+      if(
+        stopRequested ||
+        quotaEnded()
+      ){
+        return;
+      }
+  
+  
+      if(scanBtn.disabled){
+        started = true;
+      }
+  
+  
+      if(
+        started &&
+        !scanBtn.disabled
+      ){
+        return;
+      }
+  
+  
+      await sleep(500);
+  
+    }
+  
+  }
+  
+  
+  /* =========================================================
+     자동 실행 핵심
+  ========================================================= */
+  
+  async function runAutoScout(){
+  
+    if(autoRunning)
+      return;
+  
+  
+    stopRequested = false;
+    autoRunning = true;
+  
+    updateAutoUI();
+  
+  
+    let batchNumber = 0;
+  
+  
+    try{
+  
+      while(
+        autoRunning &&
+        !stopRequested
+      ){
+  
+        /*
+         quota가 이미 끝났다면 즉시 중단
+        */
+  
+        if(quotaEnded()){
+  
+          autoStatus.textContent =
+            "오늘 YouTube Search quota가 종료되어 자동 실행을 중단했습니다.";
+  
+          break;
+  
+        }
+  
+  
+        const before =
+          getScoutCount();
+  
+  
+        batchNumber++;
+  
+  
+        autoStatus.textContent =
+          `자동 Scout ${batchNumber}번째 배치 시작 · 현재 누적 ${before}개`;
+  
+  
+        /*
+         기존 Smart Scout 버튼을 그대로 이용.
+         즉 V2.8의 모든 저장/학습/에러 처리를 유지한다.
+        */
+  
+        scanBtn.click();
+  
+  
+        await waitForBatch();
+  
+  
+        if(stopRequested){
+  
+          autoStatus.textContent =
+            "사용자 요청으로 자동 실행을 정지했습니다.";
+  
+          break;
+  
+        }
+  
+  
+        if(quotaEnded()){
+  
+          const current =
+            getScoutCount();
+  
+          autoStatus.textContent =
+            `오늘 quota 종료 · 누적 ${current}개까지 안전하게 저장했습니다.`;
+  
+          break;
+  
+        }
+  
+  
+        const after =
+          getScoutCount();
+  
+  
+        /*
+         결과가 늘어나지 않았다면
+         무한 반복 방지
+        */
+  
+        if(after <= before){
+  
+          autoStatus.textContent =
+            `새 Scout 결과가 추가되지 않아 자동 실행을 정지했습니다. 현재 누적 ${after}개`;
+  
+          break;
+  
+        }
+  
+  
+        autoStatus.textContent =
+          `${batchNumber}번째 배치 완료 · ${before} → ${after}개 · 다음 배치를 준비합니다…`;
+  
+  
+        /*
+         API에 너무 연속적으로 요청하지 않도록
+         배치 사이 잠깐 대기
+        */
+  
+        await sleep(1500);
+  
+      }
+  
+    }catch(error){
+  
+      console.error(error);
+  
+      autoStatus.textContent =
+        "자동 Scout 실행 중 오류가 발생해 중단했습니다.";
+  
+    }finally{
+  
+      autoRunning = false;
+  
+      updateAutoUI();
+  
+    }
+  
+  }
+  
+  
+  /* ---------- 시작 ---------- */
+  
+  startBtn.addEventListener(
+    "click",
+    runAutoScout
+  );
+  
+  
+  /* ---------- 정지 ---------- */
+  
+  stopBtn.addEventListener(
+    "click",
+    ()=>{
+  
+      stopRequested = true;
+  
+      autoStatus.textContent =
+        "현재 진행 중인 배치가 끝나는 대로 정지합니다.";
+  
+    }
+  );
+  
+  updateAutoUI();
+  
+  })();
+  </script>
+
+</body>
+</html>
